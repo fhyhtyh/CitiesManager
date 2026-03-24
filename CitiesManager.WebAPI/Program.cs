@@ -52,14 +52,6 @@ builder.Services.AddCors(options =>
 	 .WithHeaders("Authorization", "origin", "accept", "content-type")
 	 .WithMethods("GET", "POST", "PUT", "DELETE");
 	});
-
-	options.AddPolicy("3200Client", policyBuilder =>
-	{
-		policyBuilder
-		.WithOrigins("http://localhost:3200")
-		.WithHeaders("authorization", "origin", "accept", "content-type")
-		.WithMethods("GET");
-	});
 });
 
 
@@ -78,26 +70,6 @@ builder.Services.AddAuthentication(options =>
 		ValidateLifetime = true,
 		ValidateIssuerSigningKey = true,
 		IssuerSigningKey = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"])),
-	};
-
-	options.Events = new JwtBearerEvents
-	{
-		OnAuthenticationFailed = context =>
-		{
-			Console.WriteLine($"\n ❌ JWT VALIDATION FAILED: {context.Exception.Message}\n");
-			return Task.CompletedTask;
-		},
-		OnTokenValidated = context =>
-		{
-			Console.WriteLine("\n ✅ JWT VALIDATED SUCCESSFULLY!\n");
-			return Task.CompletedTask;
-		},
-		OnChallenge = context =>
-		{
-			Console.WriteLine(context);
-			Console.WriteLine($"\n ⚠️ JWT CHALLENGE: {context.Error} - {context.ErrorDescription}\n");
-			return Task.CompletedTask;
-		}
 	};
 });
 
